@@ -38,7 +38,7 @@ class UMassEntityConfigAsset;
  *   -SHRunTag=NAME   CSV metadata tag (default "run")
  *   -SHExit          quit when the run is finished
  *   -SHLogCounts     also log representation counts at every flip (functional checks; costs time on captured frames)
- *   -SHConfig=ID     B0 | B1 | B2 | B3 | SH (default B0; SH is refused until S5)
+ *   -SHConfig=ID     B0 | B1 | B2 | B3 | SH (default B0)
  *   -SHEventRate=P   probability per agent, per event point, per frame (default 0.02)
  *   -SHCheck=0|1     run the checker's sweep (default 1; timing runs pass 0)
  *   -SHParked        the camera holds its first position: no orbit and no flips (steady state: no transitions)

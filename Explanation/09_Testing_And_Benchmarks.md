@@ -220,20 +220,46 @@ Reading them (mechanisms, checked in the engine source; the numbers wait for S3b
 
 SH's hand-off in that run (CSV `StateHandoff/*`, 1,800 frames; checker on, so not a timing result): processor time per frame median 0.036 ms, p95 0.079, p99 0.243, max 0.549 ms; about 3,880 binds and 3,880 unbinds in total (mean 2.15 per frame each), up to 249 binds and 393 unbinds in one frame (flips).
 
+## Re-verification of v1, 2026-12-21
+
+**Purpose:** confirm that the v1 tree still builds, passes its tests, packages and runs. This pass was verification only. No feature, system or measurement was added; the items cut at v1 stay cut (list below).
+
+**Code changes in this pass:** two comments corrected, no behaviour change. `SHBenchmarkSubsystem.h`: the `-SHConfig` note no longer says SH is refused (it has run since S5). `SHWorkloadSubsystem.cpp`: the `WriteReport` comment names `RequestCapturing`, not the `SetCapturing` it replaced in S3a. The matching sentences in `06` and `07` were corrected in the same step.
+
+**Review by reading** (every `.h` and `.cpp` of the plugin and the game module, and the three test files): no functional bug found, and the 12 tests check what their names say. Weaknesses seen and left as they are, because fixing them is hardening outside this pass:
+
+- `USHHandoffProcessor` compares the entity's current actor with `BoundActor.Get()`. If a bound actor is destroyed by gameplay (not by Mass), the weak pointer goes null and the entity looks "never bound": the hand-off does not capture that actor's state and logs nothing, so the entity keeps the copy from the last bind. The demo never destroys a bound actor, so no run shows it. This is the v1 limit already stated in the README.
+- `RestoreToActor` and `CaptureFromActor` do not check that the entity owns every registered channel fragment, and the processor counts a bind even when the restore returns false. Every entity in the demo comes from the one trait that adds all four channels, so the case does not occur here.
+- `ValidateRunSettings` and `BeginRun` still hold "not implemented yet" branches that no configuration reaches now.
+
+**Job** `20261221_130110_248101` (235.7 s, exit 0): `Tools\s5_checks.bat`, the same script as the final v1 job.
+
+| # | Check | Result |
+|---|---|---|
+| S5-1 | Editor build | ✅ `Result: Succeeded`, 0 errors, 0 warnings |
+| S5-2 | Game build | ✅ `Result: Succeeded`, 0 errors, 0 warnings |
+| S5-3 | Automation tests | ✅ "Found 12 automation tests based on 'StateHandoff'", 12 × `Result={Success}`, "TEST COMPLETE. EXIT CODE: 0"; 0 `Warning:` and 0 `Error:` lines in `Tests.log` |
+| S5-4 | Package | ✅ cook "Success - 0 error(s), 0 warning(s)", `BUILD SUCCESSFUL` |
+| S5-5 | One short batch, `2026-12-21_131617_s5_sh`: B0, B2, SH; N = 4,000, pooling on, checker on, one 30 s run each, no priming run | ✅ exit 0, 0 `Error:` and 0 `Warning:` each. **SH: 0 incidents in 29,871 transitions**; B0: 29,478 in 30,115 (978.8 per 1,000); B2: 59 in 30,117 (1.96 per 1,000) |
+
+The incident picture repeats the 2026-11-21 run: SH 0, B2 59, B0 about 978 per 1,000. Frame time in this batch (checker on, one run, B0 first with no priming run, so **not** a timing result): FrameTime median / p99 of B0 5.213 / 7.478 ms, B2 3.585 / 5.267 ms, SH 3.797 / 4.781 ms.
+
+**Still not built and not measured after this pass** (unchanged from v1): the S3b measurement batches (multi-run timing), the full S4 contract (ownership modes, channel sets), S6 (capture of an immediate release, the `OnEndPlay` safety net, the destructor observer), S7 (hand-off telemetry per transition, fault injection), S8 (debug view), the Phase 7 soak, N sweep and edge-case tests, the Phase 8 Insights drill-down, and the full text of `08` and `11`.
+
 ## Success criteria: what the existing data says
 
-Every number below comes from the batches named, all **single 30 s functional runs** (one run per configuration, checker on). None is the planned measurement batch (S3b was cancelled), so none carries a [min–max] across runs. "Not measured" means no data exists.
+Every number below comes from the batches named, all **single 30 s functional runs** (one run per configuration, checker on). Where two dates are given, the `s5_sh` batch was run twice (2026-11-21 and 2026-12-21), one run per configuration each time. None is the planned measurement batch (S3b was cancelled), so none carries a [min–max] across runs. "Not measured" means no data exists.
 
 | # | Target | Result | Status |
 |---|---|---|---|
-| SC1 | SH 0 incidents, ≥ 20,000 transitions per config per batch, pooling off and on | **0 in 29,871 transitions** (pooling on, `s5_sh`); 95% upper bound 3 / 29,871 ≈ **0.10 per 1,000**. Pooling off: not measured for SH | ✅ pooling on (one run); pooling off not measured |
+| SC1 | SH 0 incidents, ≥ 20,000 transitions per config per batch, pooling off and on | **0 in 29,871 transitions** (pooling on, `s5_sh`, 2026-11-21) and again **0 in 29,871** (same settings and seed, 2026-12-21); 95% upper bound for one run 3 / 29,871 ≈ **0.10 per 1,000**. Pooling off: not measured for SH | ✅ pooling on (two single runs, same seed); pooling off not measured |
 | SC2 | 100% of injected faults detected; B0 shows incidents | Fault injection not built: **not measured**. B0 shows incidents in every run (912–978 per 1,000) | ❌ not measured (sanity part ✅) |
 | SC3 | B1 or B2 > 0 incidents under default settings | **B1, pooling off: 524.0 per 1,000** (`s3a_p0`); **B2: 1.9–2.0 per 1,000** in every run (`s3a_p0`, `s3a_p1`, `s5_sh`). B1, pooling on: 0 (`s3a_p1`) | ✅ |
 | SC4 | Hand-off per transition: median ≤ 2 µs, p99 ≤ 10 µs | Per-transition timing not built: **not measured**. Only the processor's time per frame exists (median 0.036 ms over 4,000 entities, p99 0.243 ms; checker on) | not measured |
-| SC5 | Flip windows: SH p99 ≤ B0 + 0.5 ms; no extra frames > 33.3 ms | p99 in the 60 frames after each flip: B0 6.02 ms, B2 6.02 ms, SH 6.29 ms (+0.27 ms); max frame 8.8 / 9.1 / 8.3 ms, so no frame > 33.3 ms (`s5_sh`) | ✅ indicative only (one run, checker on) |
+| SC5 | Flip windows: SH p99 ≤ B0 + 0.5 ms; no extra frames > 33.3 ms | p99 in the 60 frames after each flip: B0 6.02 ms, B2 6.02 ms, SH 6.29 ms (+0.27 ms); max frame 8.8 / 9.1 / 8.3 ms, so no frame > 33.3 ms (`s5_sh`, 2026-11-21). 2026-12-21: B0 8.80 ms, B2 5.67 ms, SH 5.75 ms; max frame 10.7 / 6.5 / 6.3 ms (B0 ran first with no priming run, so compare SH with B2: +0.08 ms) | ✅ indicative only (single runs, checker on) |
 | SC6 | Parked, N = 4,000: SH game-thread median ≤ B0 + 0.10 ms | No parked SH run: **not measured** | not measured |
 | SC7 | SH bookkeeping ≤ 32 bytes per entity over B3 | `FSHHandoffFragment` holds one `TWeakObjectPtr` (8 bytes) plus a tag (no memory) **[inferred from the types; the archetype dump was not run]**: **not measured** | not measured |
-| SC8 | 0 crashes, ensures or errors; the edge-case tests | 0 `Error:` and 0 `Warning:` lines in every packaged run's game log (S2b, S3a, S5); the four edge-case tests were not built | partial (runs ✅, edge cases not measured) |
+| SC8 | 0 crashes, ensures or errors; the edge-case tests | 0 `Error:` and 0 `Warning:` lines in every packaged run's game log (S2b, S3a, S5, and the 2026-12-21 re-run); the four edge-case tests were not built | partial (runs ✅, edge cases not measured) |
 
 ---
 

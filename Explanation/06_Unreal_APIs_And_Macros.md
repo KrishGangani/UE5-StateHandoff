@@ -331,7 +331,7 @@ Mass APIs are added here as they enter the code (S1: fragments, traits, spawning
 5. **When not to.** State that must outlive the actor, such as an agent's state across a representation change: that is exactly the problem this project studies.
 6. **Common mistakes.** Leaving ticking on for a data holder (per-frame cost for nothing); calling `FindComponentByClass` in a hot loop over many actors when a cached pointer would do.
 7. **Example.** `State = CreateDefaultSubobject<USHAgentStateComponent>(TEXT("State"));`
-8. **In this project.** `USHAgentStateComponent` (`05` D2), found once per agent per processor pass (`05` D5). S4's hand-off will cache it per binding.
+8. **In this project.** `USHAgentStateComponent` (`05` D2), found once per agent per processor pass (`05` D5). The hand-off (`RestoreToActor`, `CaptureFromActor`, `05` G1) looks it up once per bind or unbind; it does not cache it.
 
 ## 23. `CSV_CUSTOM_STAT` and `ECsvCustomStatOp`
 

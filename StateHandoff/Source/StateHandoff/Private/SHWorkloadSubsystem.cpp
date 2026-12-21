@@ -216,7 +216,7 @@ void USHWorkloadSubsystem::WriteReport() const
 	const int64 AllIncidents = ChannelIncidents + LeakedSlots + DoubleHeldSlots;
 	const double PerThousand = Transitions > 0 ? 1000.0 * static_cast<double>(AllIncidents) / static_cast<double>(Transitions) : 0.0;
 
-	// Every count below covers the capture window only (SetCapturing): the frames the CSV capture holds.
+	// Every count below covers the capture window only (RequestCapturing): the frames the CSV capture holds.
 	FString Report = FString::Printf(TEXT("# run=%s config=%s seed=%u eventrate=%.4f check=%d pooling=%d keeplowres=%d frames=%u events=%lld\n"),
 		*Run.RunTag, SHDemo::GetConfigName(Run.Config), Run.Seed, Run.EventRate, Run.bCheck ? 1 : 0, Run.bPooling ? 1 : 0,
 		Run.bKeepLowRes ? 1 : 0, CapturedFrames, EventsApplied);
