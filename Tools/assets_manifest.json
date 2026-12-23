@@ -1,0 +1,24 @@
+{
+ "dest": "../StateHandoff/ArtSource",
+ "assets": [
+  {"source": "polyhaven", "id": "kloppenheim_02_puresky", "kind": "hdri", "res": "8k", "format": "hdr"},
+  {"source": "polyhaven", "id": "coast_sand_05", "kind": "texture", "res": "4k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coastal_cliff_01", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coastal_cliff_02", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coastal_cliff_04", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_line_01", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_line_02", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_rocks_01", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_rocks_02", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_rocks_03", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_rocks_05", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_land_rocks_02", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_land_rocks_03", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "coast_land_rocks_04", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "dead_tree_trunk_02", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "wicker_basket_02", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "polyhaven", "id": "wooden_lantern_01", "kind": "model", "res": "2k", "format": "gltf"},
+  {"source": "url", "id": "vistula_waves", "url": "https://opengameart.org/sites/default/files/VistulaShort.mp3", "license": "CC0 1.0", "page": "https://opengameart.org/content/sea-and-river-wave-sounds", "author": "RandomMind", "file": "VistulaShort.mp3"},
+  {"source": "url", "id": "moonlit_clouds", "url": "https://opengameart.org/sites/default/files/moonlit_clouds.wav", "license": "CC0 1.0", "page": "https://opengameart.org/content/moonlit-clouds", "author": "Tsorthan Grove", "file": "moonlit_clouds.wav"}
+ ]
+}

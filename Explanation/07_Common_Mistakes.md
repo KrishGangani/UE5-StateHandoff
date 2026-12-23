@@ -95,3 +95,19 @@
 | Holding a fragment reference across a release | Crash or garbage after the entity moves archetype | Store handles; re-read fragments | Engine warning `MassRepresentationActorManagement.h:115–116` |
 | Expecting identical frames under `-deterministic` | Transition frames differ run to run | Judge per transition; normalise per 1,000 transitions | Spawn/destroy budgets are wall-clock (`01b #8`) |
 | Using the soft-deprecated `UMassVisualizationTrait`, or forgetting to register the visualization processors | No representation switching at all | `UMassMovableVisualizationTrait` + MassCrowd-style processor subclasses | `01b #13` |
+
+## Showcase media mistakes (Stage B, media only)
+
+All of these happened while the Showcase was made, except G-1 and G-2.
+
+| # | Mistake | How to spot it | How to prevent it | How to debug it |
+|---|---|---|---|---|
+| G-1 | **Showing a live Showcase value as a result** | A caption quotes a number that is not in `09` | Numbers in captions, cards and the listing come only from the batches named in `09`; the recording says on screen that its values are illustrative | Search `annotations.json`, `fiverr_kit.json`, `make_videos.py` and the upload-kit texts for numbers, and look each one up |
+| G-2 | **Letting the bench package cook the Showcase** | The bench package grows by gigabytes | `Tools\package.bat` names its map (`05` H) | Compare the `Build\` fingerprint before and after (`09`, Stage B) |
+| G-3 | **Reducing a mesh made of open, overlapping pieces** | The far walkers are shredded: holes and loose triangles at 900 triangles | Turn the posed copy into one closed surface first (`apply_mesh_solidify`), then reduce it | Look at one far mesh from 5 m; the triangle count alone looks right |
+| G-4 | **Placing a scanned cliff without knowing its front** | A black, overhanging plate with cut ends: that is the open back of the scan | Preview each scan from all four sides once; note which local axis its face looks along | Turn it by 180° and compare |
+| G-5 | **Putting a 12 m rock slab at the ground height of its middle** | It floats over the dunes at one end | Use the lowest ground under its whole footprint (`ue_build_scene.py`, boulders) | A low camera along the ground |
+| G-6 | **Drawing the moon at another height than the sky picture** | Two bright spots: the drawn moon and the glow in the photograph | Stretch the picture's lookup so both sit at the same height (`Lift` in the sky material) | Look at the sky with the moon's disc switched off |
+| G-7 | **Many moving things in Lumen's global distance field** | The GPU time is high although nothing on screen looks expensive | Keep it for the large, still shapes: `bAffectDistanceFieldLighting` off for everything that moves or is scattered (`05` H2) | `ProfileGPU`, the global distance field update |
+| G-8 | **Checking a debug canvas against its world** | The status lines never appear, without any error | `UDebugDrawService` hands over a canvas whose `GetWorld()` is null. Compare the player controller's world instead (`05` H2) | A log line at the top of the draw function shows that it runs and returns early |
+| G-9 | **Comparing two recordings by their file time** | The counters on screen differ although the runs are "the same" | Measure the offset between the pictures: the recorder starts when the PC lets it (`08`) | Match a still part of the picture in both |

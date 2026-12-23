@@ -10,6 +10,8 @@
 | D | S2b (the instrument in the world) | `SHDemoTypes` (changed), `SHAgentStateComponent`, `SHStateRouter`, `SHWorkloadSubsystem`, `SHWorkloadProcessors`; trait, agent and director changes; `Build.cs`; `Tools\csv_stats.py`, `run_bench.py`, `s2b_checks.bat` |
 | E | S3a (the baselines B1, B2, B3 and the workload switches) | `SHLifecycleComponent`, `SHB2Mirror`; router, agent, trait, types, workload and director changes; `Build.cs`; `run_bench.py`, `csv_stats.py`, `s3a_checks.bat`; `SHRouterTests.cpp` |
 | G | S4–S5, minimal v1 (StateHandoff itself) | Plugin `SHStateHandoff.h/.cpp`, plugin `Build.cs`; router, workload processors, director, router test; `run_bench.py`, `class_table.py`, `s5_checks.bat` |
+| H | Stage B (Showcase, media only) | `SHShowcaseWalker`, `SHShowcaseDirector` |
+| I | Stage B (Showcase, media only) | The media scripts: `Tools\showcase\*`, `fetch_assets.py`, `annotate.py`, `fiverr_kit.py`; `package.bat` (changed: `-MapsToCook`) |
 
 ---
 
@@ -732,3 +734,86 @@ On the owner's direction (2026-11-21) the remaining steps were cut to the smalle
 | `run_bench.py`: `baseline_idle` requires `transitions > 0` | A parked run has no representation changes, so a baseline with no copies there is correct |
 | `class_table.py` | Prints the per-class incident table of any batch from its manifest alone (manifests are in git), so `09`'s per-class numbers can be re-derived without the raw captures |
 | `s5_checks.bat` | The final queue job: both builds, every automation test, the package, and one short batch (B0, B2, SH; one 30 s run each) |
+
+---
+
+## Part H · The Showcase classes (Stage B, media only)
+
+**What they are for.** The bench draws cubes. Two classes show the same hand-off on a crowd of lantern bearers, so that a viewer can *see* a state survive or get lost. **They are media only:** nothing happens unless a map holds an `ASHShowcaseDirector`, and only the git-ignored Showcase map does. No bench run, test or measurement loads that map, and no existing file of the bench was changed for them. They live in the game module because they read its classes.
+
+**What is real and what is staged.** Real: the entities and their four channels, `USHHandoffProcessor`, `USHStateHandoffSubsystem`, the router, `SHDemo::ApplyWrite` and `FSHInvariantChecker`. Staged: *who* is an actor. The director decides it with a ring on the ground, in place of Mass's LOD and visualisation processors, because a film needs the border at a known place.
+
+### H1. `SHShowcaseWalker.h/.cpp`: the full actor
+
+| Line | What it does, and why |
+|---|---|
+| `struct FSHShowcaseLook { Mesh; Materials; }` | One kind of walker. `UPROPERTY` on both, so the scene script can set them and the garbage collector sees them |
+| `UCLASS(NotBlueprintable, Transient)` | Made at run time only, never saved into a map and not meant as a Blueprint parent |
+| `PrimaryActorTick.bCanEverTick = false` | The director moves every walker in one loop. An actor tick each would add order questions and cost for nothing |
+| `Body->SetRelativeRotation(yaw -90)` | The mannequin's front is +Y, the walker's is +X |
+| `NoCollision`, no overlap events, no navigation | A picture, not a pawn |
+| `AlwaysTickPoseAndRefreshBones` | A walker that enters the frame must already be in step. The default may skip poses while nobody sees it |
+| `Light` in candelas, source radius 6 cm | A small flame in physical units, so it can be weighed against the moonlight |
+| `State = USHAgentStateComponent` | **The bench's own component.** StateHandoff restores into it and captures from it; it can't tell this actor from the bench's |
+| `Dress(Look, Walk)` | Sets mesh, materials and clip. `SetPlayRate(0)`: the director sets the position of every frame, so the same time always gives the same pose |
+| `SetRootMotionMode(IgnoreRootMotion)` | The clip moves its root bone; the path moves the actor. Without this the body would run ahead of its lantern |
+| `ResetState()` | Every channel back to its defaults, version 0: what a freshly spawned actor holds. This is the "loss" that B0 shows |
+| `Retire()` | Hidden, no component tick, light off. The actor goes back to the director's pool |
+| `SetWalkPhase`: `if (bFresh) { TickAnimation; RefreshBoneTransforms }` | The skeletal component has already ticked in this frame. Without the extra update a new actor would stand in its bind pose for one frame |
+| `SetLantern(…)` | Black means out: the light is switched off, not dimmed to 0, so it costs nothing |
+| `static PoseNow(Component, Sequence, Seconds)` | For the editor script: puts a mannequin into one pose without a running game, so `ue_make_far_bodies.py` can copy that pose into a low-polygon mesh |
+
+### H2. `SHShowcaseDirector.h/.cpp`: the crowd, the ring and the switch
+
+| Line | What it does, and why |
+|---|---|
+| `struct FSHShowcaseFarBody { Phases; Backs; Heads; }` | The cheap version of one body: one static mesh per phase of the walk, and where its upper back and head are in each, because the basket and the hat sit there |
+| `UPROPERTY(EditAnywhere, Interp) CueSerial, CueTime, WarmupSeconds, bHandoff, MarkingStrength` | Keyed by the Level Sequences (`06` §31). A new `CueSerial` starts the crowd at `CueTime` |
+| `PrimaryActorTick.TickGroup = TG_PostPhysics` | The hand-off processor runs in the PrePhysics phase. The director works after it, so each switch made here is answered by the processor at the start of the next frame |
+| `AddInstances(Name, NumCustomData)` | One helper for all instanced meshes: absolute transforms (the camera is this actor's root and moves), no collision, not in the global distance field (they move every frame, so Lumen would rebuild it around them every frame). In the constructor it creates default subobjects, later ordinary components |
+| `BeginPlay`: `RegisterChannels(USHAgentStateComponent, { Health, Cooldown, Memory, Reservation })` | The same registration as the bench. If it fails, the director logs an error and stops: a scene without a hand-off must not look like one with it |
+| `MakeWalkers`: `CreateArchetype({ …, FSHHandoffFragment, FSHHandoffTag })` | Exactly the fragments the hand-off and the router use. No LOD and no visualisation fragments, so Mass's own representation processors don't match these entities (`06` §32) |
+| `FRandomStream Stream(2309)` | The same crowd in every render and every take |
+| `Walker.Start`, `Lane`, half a row of offset | Rows on a path; the jitter is smaller than the spacing, so nobody walks through anybody without any avoidance code |
+| `FindPlace(Walker)` | Position, heading and walk phase as a **function of time alone**. A cue can start anywhere and still show the same frames. `X = PathSway * sin(Y / PathBend)`; the heading is the path's derivative |
+| `Cycles = … WalkSpeed / ClipSpeed` | The play rate follows the clip's own ground speed, so the feet don't slide |
+| `MakeView` | Entity copies, actor copies and "is this actor bound?": the same view the bench's processors build for the router |
+| `Write(…)` | One write goes to the expected copy and to the copy that this configuration treats as the real one. The checker compares the two later |
+| `BeginLap` | A walker that starts a new lap far away gets its alert level and health again. Both are written with ordinary writes, so their version numbers are real |
+| `Switch(…, bInside)` | Mass's part: sets the representation, takes an actor from the pool, clears it, and puts it into `FMassActorFragment`. **It copies no state** |
+| Leaving with the hand-off: the actor stays | It is released one frame later, after the processor has captured it (`Tick`: `BoundActor` is no longer valid). In B0 it goes at once, and its state with it |
+| `Restart` | Builds the moment a cue starts from: who is inside, who has already had their event. In B0 a walker beyond the ring has lost what was written to its actor |
+| `AddTagToEntity` / `RemoveTagFromEntity(FSHHandoffTag)` | **The before/after switch.** Without the tag the processor's query doesn't match, so nothing moves the state |
+| `IsWrong` | The project's checker, channel by channel, through the router. It drives the red rings and the count in the status lines |
+| `Draw`: far version = instance, near version = actor | The hat, basket, pole, lantern and foot ring are instanced for everybody, so only the body changes at the ring |
+| `Backs` and `Heads` interpolated between two phases | Both versions carry basket and hat at the same measured points, so nothing jumps at the switch |
+| `Lanterns->SetCustomData(Color)` | The lantern's colour is read from the **authoritative** copy, alert level 1 to 3; 0, the default, is a lantern that is out |
+| `Feet->SetCustomData(…)` | Colour of the light pool, health, marking strength, wrong, glow after a switch, far or near: the foot material draws all of it in one plane |
+| `Lamps.Sort`, `ShadowLanterns` | Only the nearest lanterns cast shadows. A shadow map for each of about 50 lights would be the most expensive thing in the picture |
+| `UpdateLive`, `DrawStatus` | Only with `-SHShowcaseLive`: a slowly moving camera, the change from B0 to StateHandoff at `-SHShowcaseSwitch` seconds (900 or 0 for the two recorded runs), `-SHShowcaseShadows` lanterns with shadows (4 in the recordings, 8 in the renders), and the status lines through `UDebugDrawService`. The last line says that the values are illustrative |
+
+**What a reviewer would say.** The director is one class with several jobs: path, staging, drawing, live camera. For a scene that exists once that is easier to follow than four classes. In a game, the path would be a Mass movement processor and the drawing Mass's own representation. And with the hand-off a walker's actor lives one frame longer than its picture; it is hidden in that frame.
+
+---
+
+## Part I · The Showcase media pipeline (Stage B)
+
+Everything is a script, so the map, the renders and the videos can be made again. The art and the map stay out of git (`.gitignore`); `CREDITS.md` names every asset.
+
+| File | What it does, and why |
+|---|---|
+| `Tools\fetch_assets.py`, `assets_manifest.json`, `assets_lock.json` | Downloads the CC0 art and audio into `ArtSource\` and checks each file against a pinned SHA-256. Refuses any other licence |
+| `showcase\copy_mannequins.py` | Copies Epic's mannequins, their textures, the walk and the idle from the engine's template folder |
+| `showcase\make_water_normal.py` | Computes the tiling ripple normal map of the sea from a sum of waves; no downloaded texture |
+| `showcase\ue_python.bat` | Runs one editor Python script without a window. The editor plugins it needs are switched on for that process only, so the `.uproject` and the bench build stay as they were |
+| `showcase\ue_import_assets.py` | Imports the glTF models (Nanite on, no collision), textures and the sky; writes a report of all meshes |
+| `showcase\ue_make_far_bodies.py` | The cheap far version: poses each mannequin at eight phases of the walk (`PoseNow`), copies the pose with Geometry Script, reduces it to 900 triangles with flat faces, and writes down where the back and the head are in each |
+| `showcase\ue_build_scene.py` | Builds all materials, the ground and the map from nothing: shore, cliffs, sea, moon, sky, director |
+| `showcase\shots.json`, `ue_build_sequences.py` | Cameras, lenses and cues → Level Sequences and render presets. Every still is a 2-frame cut with its own warm-up |
+| `showcase\run_mrq.py`, `render_shots.py` | One Movie Render Queue run per shot, with memory settings that keep the frame inside the GPU's 8 GB and `r.Shadow.Virtual.Cache=0`, so shadow pages don't survive a camera cut |
+| `showcase\package_showcase.bat` | The Showcase as its own build in `Build_Showcase\`. `Tools\package.bat` now names the bench map (`-MapsToCook`), so the bench package can never pick up the art |
+| `showcase\capture_gameplay.py`, `measure_repeats.py` | Records the packaged game in a window of exactly 1920×1080 and counts repeated frames (`08`) |
+| `showcase\make_stills.py`, `Tools\annotate.py`, `annotations.json` | Raw stills, captioned stills, the before/after card |
+| `showcase\make_videos.py` | Cards, captions, the 60 fps timing of the capture, the gameplay video and the film. Stops if the film isn't 60–68 s long |
+| `showcase\make_charts.py` | Charts from the committed summaries. No result is typed in |
+| `Tools\fiverr_kit.py`, `showcase\fiverr_kit.json` | The upload kit and its check |

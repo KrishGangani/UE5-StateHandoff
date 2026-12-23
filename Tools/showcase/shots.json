@@ -1,0 +1,625 @@
+{
+ "stills": [
+  {
+   "name": "A",
+   "args": [],
+   "cams": [
+    {
+     "name": "P01_headland",
+     "loc": [
+      -1350,
+      1950,
+      330
+     ],
+     "look": [
+      82,
+      567,
+      138
+     ],
+     "focal": 16,
+     "fstop": 5.6,
+     "focus": 2300,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P02_ring_after",
+     "loc": [
+      -1500,
+      1650,
+      640
+     ],
+     "look": [
+      150,
+      -500,
+      110
+     ],
+     "focal": 20,
+     "fstop": 5.6,
+     "focus": 1900,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P03_ring_before",
+     "loc": [
+      -1500,
+      1650,
+      640
+     ],
+     "look": [
+      150,
+      -500,
+      110
+     ],
+     "focal": 20,
+     "fstop": 5.6,
+     "focus": 1900,
+     "cue": {
+      "time": 20,
+      "after": false,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P04_walkers_close",
+     "loc": [
+      -560,
+      820,
+      150
+     ],
+     "look": [
+      60,
+      0,
+      130
+     ],
+     "focal": 24,
+     "fstop": 4,
+     "focus": 850,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P05_among",
+     "loc": [
+      -900,
+      700,
+      110
+     ],
+     "look": [
+      737,
+      -446,
+      180
+     ],
+     "focal": 24,
+     "fstop": 4,
+     "focus": 950,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "args": [],
+   "cams": [
+    {
+     "name": "P06_switch_line",
+     "loc": [
+      -650,
+      1060,
+      150
+     ],
+     "look": [
+      202,
+      1000,
+      105
+     ],
+     "focal": 24,
+     "fstop": 4,
+     "focus": 850,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P07_top_down",
+     "loc": [
+      0,
+      0,
+      3300
+     ],
+     "look": [
+      1,
+      0,
+      0
+     ],
+     "focal": 20,
+     "fstop": 8,
+     "focus": 3300,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P08_shore",
+     "loc": [
+      1650,
+      -900,
+      240
+     ],
+     "look": [
+      -214,
+      1322,
+      300
+     ],
+     "focal": 20,
+     "fstop": 5.6,
+     "focus": 1500,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 0
+     }
+    },
+    {
+     "name": "P09_far_version",
+     "loc": [
+      -250,
+      4350,
+      190
+     ],
+     "look": [
+      470,
+      3450,
+      125
+     ],
+     "focal": 28,
+     "fstop": 4,
+     "focus": 1100,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "C",
+   "args": [],
+   "cams": [
+    {
+     "name": "P10_lantern_close",
+     "loc": [
+      -900,
+      700,
+      165
+     ],
+     "look": [
+      729,
+      -441,
+      374
+     ],
+     "focal": 48,
+     "fstop": 4.0,
+     "focus": 900,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P11_moon_sea",
+     "loc": [
+      -2300,
+      800,
+      760
+     ],
+     "look": [
+      -627,
+      -287,
+      620
+     ],
+     "focal": 17,
+     "fstop": 8,
+     "focus": 3500,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 0
+     }
+    },
+    {
+     "name": "P12_before_close",
+     "loc": [
+      -560,
+      820,
+      150
+     ],
+     "look": [
+      60,
+      0,
+      130
+     ],
+     "focal": 24,
+     "fstop": 4,
+     "focus": 850,
+     "cue": {
+      "time": 20,
+      "after": false,
+      "marks": 1.0
+     }
+    },
+    {
+     "name": "P13_north",
+     "loc": [
+      900,
+      -2600,
+      300
+     ],
+     "look": [
+      -300,
+      600,
+      170
+     ],
+     "focal": 20,
+     "fstop": 5.6,
+     "focus": 2300,
+     "cue": {
+      "time": 20,
+      "after": true,
+      "marks": 1.0
+     }
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "name": "S01_headland",
+   "seconds": 6,
+   "preset": "CFG_Final",
+   "focal": 16,
+   "fstop": 5.6,
+   "focus": 2300,
+   "cue": {
+    "time": 12,
+    "after": true,
+    "marks": 0
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -1600,
+      2350,
+      560
+     ],
+     "look": [
+      -172,
+      971,
+      316
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      -1330,
+      1900,
+      310
+     ],
+     "look": [
+      103,
+      516,
+      136
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S02_ring",
+   "seconds": 5,
+   "preset": "CFG_Final",
+   "focal": 24,
+   "fstop": 4,
+   "focus": 850,
+   "cue": {
+    "time": 16,
+    "after": true,
+    "marks": 1
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -720,
+      1120,
+      150
+     ],
+     "look": [
+      202,
+      1000,
+      105
+     ]
+    },
+    {
+     "t": 5,
+     "loc": [
+      -640,
+      1000,
+      140
+     ],
+     "look": [
+      202,
+      980,
+      105
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S03_before",
+   "seconds": 7,
+   "preset": "CFG_Final",
+   "focal": 20,
+   "fstop": 5.6,
+   "focus": 1900,
+   "cue": {
+    "time": 20,
+    "after": false,
+    "marks": 1
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -1560,
+      1720,
+      690
+     ],
+     "look": [
+      150,
+      -500,
+      80
+     ]
+    },
+    {
+     "t": 7,
+     "loc": [
+      -1440,
+      1600,
+      610
+     ],
+     "look": [
+      150,
+      -500,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S04_after",
+   "seconds": 7,
+   "preset": "CFG_Final",
+   "focal": 20,
+   "fstop": 5.6,
+   "focus": 1900,
+   "cue": {
+    "time": 20,
+    "after": true,
+    "marks": 1
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -1560,
+      1720,
+      690
+     ],
+     "look": [
+      150,
+      -500,
+      80
+     ]
+    },
+    {
+     "t": 7,
+     "loc": [
+      -1440,
+      1600,
+      610
+     ],
+     "look": [
+      150,
+      -500,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S05_state",
+   "seconds": 6,
+   "preset": "CFG_Final",
+   "focal": 24,
+   "fstop": 4,
+   "focus": 850,
+   "cue": {
+    "time": 25,
+    "after": true,
+    "marks": 1
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -610,
+      880,
+      150
+     ],
+     "look": [
+      50,
+      0,
+      130
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      -520,
+      760,
+      150
+     ],
+     "look": [
+      50,
+      0,
+      130
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S06_map",
+   "seconds": 8.5,
+   "preset": "CFG_Final",
+   "focal": 20,
+   "fstop": 8,
+   "focus": 3250,
+   "cue": {
+    "time": 18,
+    "after": true,
+    "marks": 1
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      0,
+      0,
+      3000
+     ],
+     "look": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 8.5,
+     "loc": [
+      0,
+      0,
+      3500
+     ],
+     "look": [
+      1,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S07_among",
+   "seconds": 6,
+   "preset": "CFG_Final",
+   "focal": 24,
+   "fstop": 4,
+   "focus": 850,
+   "cue": {
+    "time": 22,
+    "after": true,
+    "marks": 0
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -900,
+      820,
+      112
+     ],
+     "look": [
+      737,
+      -326,
+      182
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      -700,
+      520,
+      120
+     ],
+     "look": [
+      937,
+      -626,
+      190
+     ]
+    }
+   ]
+  },
+  {
+   "name": "S08_shore",
+   "seconds": 6,
+   "preset": "CFG_Final",
+   "focal": 17,
+   "fstop": 8,
+   "focus": 3000,
+   "cue": {
+    "time": 30,
+    "after": true,
+    "marks": 0
+   },
+   "keys": [
+    {
+     "t": 0,
+     "loc": [
+      -2400,
+      860,
+      800
+     ],
+     "look": [
+      -729,
+      -225,
+      626
+     ]
+    },
+    {
+     "t": 6,
+     "loc": [
+      -2250,
+      760,
+      740
+     ],
+     "look": [
+      -577,
+      -327,
+      600
+     ]
+    }
+   ]
+  }
+ ]
+}

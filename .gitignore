@@ -18,8 +18,14 @@ StateHandoff/*.slnx
 # Python
 __pycache__/
 
-# Packaged builds stay out of git.
+# Packaged builds stay out of git (Build = benchmark build, Build_Showcase = showcase build).
 Build/
+Build_Showcase/
+
+# Showcase art: downloaded CC0 files and the content imported from them. Rebuilt by Tools/fetch_assets.py
+# and the scripts in Tools/showcase/ (see CREDITS.md).
+StateHandoff/ArtSource/
+StateHandoff/Content/
 
 # Benchmarks: raw captures, run reports and logs stay local (too large for git; UE logs also hold
 # machine-specific paths). Manifests and Summaries/ are committed; cited raw batches go to GitHub Releases.

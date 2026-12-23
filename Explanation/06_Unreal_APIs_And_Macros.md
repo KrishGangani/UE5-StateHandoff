@@ -37,6 +37,11 @@
 | 28 | Component ticking on demand, `EndPlay` reasons | S3a |
 | 29 | Property reflection: `FindPropertyByName`, `FStructProperty`, `ContainerPtrToValuePtr` | S5 |
 | 30 | Optional fragment requirements | S5 |
+| 31 | `UPROPERTY(Interp)` | Stage B (media only) |
+| 32 | `CreateArchetype`, `CreateEntity`, `AddTagToEntity`, `RemoveTagFromEntity` | Stage B (media only) |
+| 33 | `UInstancedStaticMeshComponent`: batch updates and custom data | Stage B (media only) |
+| 34 | `SetPosition`, `TickAnimation`, `RefreshBoneTransforms` | Stage B (media only) |
+| 35 | `UDebugDrawService`, `FCanvasTextItem` | Stage B (media only) |
 
 Mass APIs are added here as they enter the code (S1: fragments, traits, spawning, processors, representation LOD settings; S2a: reflection-based comparison, automation tests; S2b: phases, chunk views, subsystem requirements; S3a: pooling, actor management, actor → entity lookups). Their verified behaviour is already in [01b_Research_Findings.md](01b_Research_Findings.md).
 
@@ -420,3 +425,62 @@ Mass APIs are added here as they enter the code (S1: fragments, traits, spawning
 6. **Common mistakes.** Indexing the view without checking `Num()`.
 7. **Example.** `Query.AddRequirement<FSHHandoffFragment>(EMassFragmentAccess::ReadOnly, EMassFragmentPresence::Optional);`
 8. **In this project.** The workload processors read SH's binding only where it exists (`05` G3).
+
+---
+
+**Sections 31–35: used only by the Showcase classes (Stage B, media only; `05` Part H).**
+
+## 31. `UPROPERTY(Interp)`
+
+1. **What it is.** A specifier that lets a Level Sequence animate the property.
+2. **Why it exists.** Cinematics need to drive gameplay objects without custom code.
+3. **How it works.** A float, bool or integer track writes the property on every evaluated frame.
+4. **When to use it.** Values a shot decides: which cue, with or without the hand-off, how strong the markings are.
+5. **When not to.** Values the game writes itself each tick; the two writers would fight.
+6. **Common mistakes.** A section shorter than the shot: outside it the property returns to its placed value.
+7. **Example.** `UPROPERTY(EditAnywhere, Interp, Category = "Showcase") bool bHandoff = true;`
+8. **In this project.** The five cue properties of `ASHShowcaseDirector`, keyed by `ue_build_sequences.py`.
+
+## 32. Entities without a trait: `CreateArchetype`, `CreateEntity`, `AddTagToEntity`, `RemoveTagFromEntity`
+
+1. **What it is.** The low-level way to make Mass entities: name the fragment and tag types, get an archetype, create entities in it.
+2. **Why it exists.** Traits and templates (§7, §8) are built on it. Tests and small tools don't need the layer above.
+3. **How it works.** `FMassEntityManager::CreateArchetype({ types… })` finds or makes the archetype. Adding or removing a tag moves the entity to another archetype, so every reference to its fragments is invalid afterwards.
+4. **When to use it.** A fixed set of entities whose make-up the code knows completely.
+5. **When not to.** Designer-made agents: use an entity config with traits. And never while a processor iterates: use the command buffer there.
+6. **Common mistakes.** Keeping a fragment reference across an `AddTagToEntity`.
+7. **Example.** `EntityManager.RemoveTagFromEntity(Entity, FSHHandoffTag::StaticStruct());`
+8. **In this project.** `ASHShowcaseDirector::MakeWalkers`, and `Restart`, where the tag is the before/after switch.
+
+## 33. `UInstancedStaticMeshComponent`: batch updates and custom data
+
+1. **What it is.** Many copies of one mesh in one component; each instance can carry floats that its material reads.
+2. **Why it exists.** 320 lanterns as actors would cost memory and draw calls.
+3. **How it works.** `SetNumCustomDataFloats(n)` before instances are added; `BatchUpdateInstancesTransforms(Start, Transforms, bWorldSpace, bMarkRenderStateDirty, bTeleport)` moves them all in one call; `SetCustomData(Index, Floats)`. The material reads the floats with *PerInstanceCustomData*.
+4. **When to use it.** Many identical meshes without logic of their own: this is also what Mass's `StaticMeshInstance` representation is.
+5. **When not to.** Things that need their own collision response, animation or replication.
+6. **Common mistakes.** Updating instance by instance with the render state marked dirty each time; removing instances every frame instead of scaling unused ones to zero.
+7. **Example.** `Lanterns->BatchUpdateInstancesTransforms(0, Places, true, true, true);`
+8. **In this project.** Far bodies, lanterns, hats, baskets, poles and foot rings.
+
+## 34. Posing a skeletal mesh by hand: `SetPosition`, `TickAnimation`, `RefreshBoneTransforms`
+
+1. **What it is.** Three calls on `USkeletalMeshComponent` that choose a moment of a clip, evaluate it, and write the bones.
+2. **Why it exists.** Normally the component's tick does this once per frame.
+3. **How it works.** `PlayAnimation` creates a single-node anim instance; `SetPosition(Seconds, bFireNotifies)` moves its clock; `TickAnimation(0, …)` evaluates without advancing; `RefreshBoneTransforms()` makes the pose current.
+4. **When to use it.** Deterministic poses, or a component that appears after the animation tick of this frame.
+5. **When not to.** Every frame for every character: it moves the work from the worker threads to the game thread.
+6. **Common mistakes.** Forgetting it for an actor that was just taken from a pool: one frame of bind pose, visible as a flash.
+7. **Example.** `Body->SetPosition(Phase * Length, false); Body->TickAnimation(0.f, false); Body->RefreshBoneTransforms();`
+8. **In this project.** `ASHShowcaseWalker::SetWalkPhase` (first frame only) and `PoseNow`.
+
+## 35. `UDebugDrawService` and `FCanvasTextItem`
+
+1. **What it is.** A hook that calls you with a canvas after a viewport is drawn, and a text item to put on it.
+2. **Why it exists.** Debug overlays without a HUD class.
+3. **How it works.** `Register(TEXT("Game"), Delegate)` with an engine show flag's name; the handle unregisters it.
+4. **When to use it.** Developer overlays, status lines in a capture.
+5. **When not to.** Player-facing UI (use UMG).
+6. **Common mistakes.** Not unregistering in `EndPlay`; asking the canvas for its world (it has none: compare the player controller's); expecting it in a Movie Render Queue render (it doesn't draw there).
+7. **Example.** `DrawHandle = UDebugDrawService::Register(TEXT("Game"), FDebugDrawDelegate::CreateUObject(this, &ThisClass::DrawStatus));`
+8. **In this project.** The status lines of the real-time video.

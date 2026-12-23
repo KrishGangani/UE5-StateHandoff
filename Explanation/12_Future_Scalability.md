@@ -32,3 +32,11 @@ One entry below was recorded early, because an owner decision in Phase 5 depends
 2. A first GAS adapter covers attributes only (reflected, so the existing checker compares them directly). Effects and abilities come after, each with its own fragment layout.
 3. The same checker proves it: the oracle applies the same decided writes; fault injection must still be caught.
 4. **Alternative:** keep a compact entity-owned copy as the authority and rebuild the ability system's state on bind (the `EntityOwned` mode, `02` §2), which avoids capture but pays a rebuild per bind **[inferred]**. Which is cheaper is a measurement, not a guess.
+
+## The Showcase (Stage B, media only)
+
+The moonlit shore is not a step towards production; it only makes the hand-off visible. Two of its parts would be useful beyond it:
+- **The rings at the walkers' feet** (health, and red where the checker finds a wrong state) are close to the `sh.Debug` view that step S8 planned but didn't build. As a debug processor it would read any agent with the hand-off tag.
+- **A crowd as a function of time** (`FindPlace`, `Restart`) would also serve automated screenshot tests: the same moment of the same switch, every time.
+
+What it does *not* show is scale: 320 walkers, and a script in place of Mass's LOD. Scale is what the bench's 4,000 agents are for.

@@ -1,0 +1,107 @@
+{
+ "project": "StateHandoff",
+ "accent": "#84C4FF",
+ "out_dir": "../../Portfolio/Screenshots/Annotated",
+ "shots": [
+  {
+   "input": "../../Portfolio/Screenshots/Raw/01_headland.png",
+   "name": "01_overview_annotated",
+   "kicker": "Unreal Engine 5.8  ·  C++  ·  Mass",
+   "title": "A crowd that remembers.",
+   "body": "Near you every walker is a full actor, far away a cheap mesh. StateHandoff moves its health and memory across. Bench: 4,000 agents, one run per set-up.",
+   "metrics": [
+    {
+     "value": "978 → 0",
+     "label": "state incidents per 1,000 switches"
+    },
+    {
+     "value": "29,871",
+     "label": "switches in the run with 0"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/03_ring_before.png",
+   "name": "02_problem_annotated",
+   "kicker": "The problem  ·  the state lives on the actor",
+   "title": "At the ring, they forget.",
+   "body": "The new actor starts from its defaults: the lantern, its AI memory, goes out, and red rings mark wrong states. Bench, no hand-off:",
+   "metrics": [
+    {
+     "value": "978.0",
+     "label": "incidents per 1,000 switches"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/02_ring_after.png",
+   "name": "03_after_annotated",
+   "kicker": "The solution  ·  one owner at a time",
+   "title": "At the ring, nothing changes.",
+   "body": "Right after the switch one processor copies the state from the entity to the actor, or back. Bench, 4,000 agents, pooling on, one run:",
+   "metrics": [
+    {
+     "value": "0 in 29,871",
+     "label": "incidents in all switches"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/06_switch_line.png",
+   "name": "04_switch_annotated",
+   "kicker": "The switch  ·  actor inside, mesh outside",
+   "title": "Same walker, two bodies.",
+   "body": "Inside the line: an animated actor with components. Outside: an instanced low-polygon mesh and a small data record.",
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/07_top_down.png",
+   "name": "05_cost_annotated",
+   "kicker": "The cost  ·  4,000 agents, checker on",
+   "title": "A small price in the frames that switch.",
+   "body": "99th percentile of the frame time in the 60 frames after a camera jump. Single runs, so indicative. The time per switch was not measured.",
+   "metrics": [
+    {
+     "value": "6.02 → 6.29 ms",
+     "label": "frame time p99, no hand-off → StateHandoff"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/08_shore.png",
+   "name": "06_honest_annotated",
+   "kicker": "Honest limits  ·  what is not proven",
+   "title": "Zero in one run is not never.",
+   "body": "0 in 29,871 switches still allows about 0.10 per 1,000 (95 % upper bound). Not measured: pooling off, fault injection, the time per switch, memory.",
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  }
+ ]
+}

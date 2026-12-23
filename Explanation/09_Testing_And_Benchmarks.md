@@ -266,3 +266,76 @@ Every number below comes from the batches named, all **single 30 s functional ru
 ## Benchmark batches
 
 No measurement batch was run: the S3b capture was cancelled when the project was closed (owner direction, 2026-11-21). Every batch recorded above is a functional check; [Benchmarks/README.md](../Benchmarks/README.md) lists them.
+
+
+---
+
+## Stage B · Showcase media (2026-12-23; media only, no result changed)
+
+The Showcase scene, its renders and its real-time recording ([05](05_Line_By_Line_Code_Explanation.md) Parts H and I, [08](08_Debugging_And_Profiling.md)), made on 2026-12-23 and 24. **Nothing in this section is a result of the project:** no bench map, bench config, bench run or bench package was changed, and every number in the media is copied from the batches above.
+
+**Code changed for the media.** `SHShowcaseWalker` and `SHShowcaseDirector` (new, game module, `05` Part H); `Tools\package.bat` (the bench package now names the one map it cooks); `.gitignore` (the art, the generated Showcase content and `Build_Showcase\`); the scripts in `Tools\showcase\` with the shared `fetch_assets.py`, `annotate.py`, `fiverr_kit.py` and the fonts. The plugin `StateHandoffCore`, `StateHandoff.uproject` and `StateHandoff\Config\` are unchanged.
+
+### The Unreal jobs (machine-wide queue, one lane for the GPU and one for builds and editor scripts)
+
+| Job | Lane, label | Result |
+|---|---|---|
+| `20261223_193448_54e58c`, `194221_6c3654`, `202543_d56294`, `210005_67014a`, `210239_0b9a71`, `212301_897530` | CPU: editor builds, art import, far meshes, scene and sequence builds while the scene was made | ok, 22–139 s each |
+| `20261223_200044_d7e9e2`, `203742_327df9`, `204756_523534`, `210159_5c86ea` | GPU: 1920×1080 previews of the stills (three rounds) and of six shots | ok, 146.6 s, 136.2 s, 283.5 s, 101.8 s |
+| `20261223_210440_84b73d` | CPU: package `Build_Showcase` | ok, 116.0 s, cook 0 errors, 0 warnings |
+| `20261223_212433_25c7bf` | CPU: editor and game build, automation tests | ok, 27.6 s: 12 of 12 (below) |
+| `20261223_212948_72780f` | CPU: packaged smoke of the unchanged bench `Build\` (no rendering) | ok, 6.7 s, exit 0 (below) |
+| `20261223_211404_597369` … `211419_3fa8a2`, `212355_16d89f` | GPU: seven of the eight film shots, final, one job each | ok (below) |
+| `20261223_212352_673e3d` | GPU: S05 of the film, final | **Failed** after 292.7 s: the renderer lost the GPU (`DXGI_ERROR_DEVICE_HUNG`) after 154 of 180 frames. No other render of this project crashed, and the cause was not looked for. Those 154 frames are whole; the film uses the first 150 (5.0 s), and S06 is one second longer instead |
+| `20261223_212358_776f9c` | GPU: the thirteen stills, final | ok, 564.7 s (below) |
+| `20261223_235838_b3180d` | CPU lane: two probes and the pair of real-time recordings (`08`) | ok, 2,003.9 s, rests included. Both probes missed the limits; the takes passed |
+| `20261224_004037_01a58e` | CPU: edit, stills, kit, checks, first pass | ok, 1,106.1 s. Looked at, then replaced: the two runs did not meet at the same moment of the schedule |
+| `20261224_010027_9236b1` | CPU: the same chain with the corrected cut, final | ok, 951.8 s: `KIT OK`, no flashes |
+
+### Render time (the film's budget: 75 minutes)
+
+2560×1440, 30 fps, 8 temporal samples per frame (`CFG_Final`). A shot's time is its own editor process, start-up and warm-up included.
+
+| Shot | Frames | Time | Per frame |
+|---|---|---|---|
+| S01 the bay | 180 | 171.5 s | 1.0 s |
+| S02 the line of the switch | 150 | 182.3 s | 1.2 s |
+| S03 no hand-off | 210 | 241.0 s | 1.1 s |
+| S04 StateHandoff | 210 | 274.7 s | 1.3 s |
+| S05 walkers close | 154 of 180 (crash, above) | 292.5 s | 1.9 s |
+| S06 from above | 255 | 375.5 s | 1.5 s |
+| S07 between the walkers | 180 | 183.5 s | 1.0 s |
+| S08 the shore and the sea | 180 | 175.2 s | 1.0 s |
+| **Total** | **1,519** | **1,896.2 s = 31.6 min** | 1.2 s |
+
+**Inside the budget.** `make_videos.py cinematic` compares the frames of every shot with the planned number and stops on a gap; S05's 154 are entered there by hand.
+
+### The 4K stills (`CFG_Still`: 3840×2160, 16 spatial samples)
+
+One job, 564.4 s for the thirteen stills with three start-ups (groups A, B and C: 232.2 s, 174.0 s, 158.2 s). Each still is a 2-frame camera cut and the second frame is kept. Two 1920×1080 frames of the real-time runs (15, 16) are not counted as 4K stills.
+
+**Looked at:** three rounds of 1920×1080 previews of all thirteen stills and of the shots, in full and at 100 %, before the final render. Fixed after those looks: a sky too bright for a night, pink lanterns, torn far meshes, cliffs that showed the open back of the scan, floating rock slabs, a moon out of frame, a hard outline on the ring's light and cropped feet (`07`, media mistakes).
+
+### The videos (ffprobe; checked by eye)
+
+| File | Format | Length | Size | Loudness | Full-screen flashes in any second |
+|---|---|---|---|---|---|
+| `StateHandoff_Cinematic_1440p.mp4` | 2560×1440, 30 fps | 66.2 s (1,986 frames) | 133.1 MB | −20.9 LUFS, peak −6.2 dBFS | 0 |
+| `StateHandoff_Gameplay_1080p60.mp4` | 1920×1080, 60 fps | 45.0 s (2,700 frames) | 102.1 MB | −22.3 LUFS, peak −8.0 dBFS | 0 |
+| `StateHandoff_Fiverr.mp4` | 1920×1080, 30 fps | 66.2 s (1,986 frames) | 48.2 MB | as the cinematic | 0 |
+
+All three: H.264, yuv420p, AAC 48 kHz, no title or author tags. **Smoothness of the gameplay file:** 35 repeated frames of 2,579 (1.36 %), longest run 2; limits: under 2 %, no run of 3. **Upload kit:** `fiverr_kit.py check` prints `KIT OK`.
+
+**Looked at:** frames of every part of the film and of both halves of the gameplay file (among them the last frame before the cut and the first after it: same camera, same walkers, 304 switches on both sides), the four kit images and the annotated stills. Changed after the first pass: the cut above, a status panel cropped too wide on the before/after card, and the moon behind the author's name on kit image 4. **Not checked:** nobody has listened to the sound; only its level was measured.
+
+### Bench tests and the bench package after the media work
+
+- **Automation tests** (CPU-lane job `20261223_212433_25c7bf`, after the last change to the Showcase classes): editor and game build `Result: Succeeded`, 12 × `Result={Success}`, 0 `Error:` and 0 `Warning:` lines in `Tests.log`.
+- **Packaged smoke of the unchanged bench package** (CPU-lane job `20261223_212948_72780f`, `Tools\smoke_packaged.bat`): exit 0 after loading `Template_Default`, 0 `Error:` and 0 `Warning:` lines, log closed normally.
+- **The bench package is untouched.** `Build\Windows` was fingerprinted (every file's path, size and modification time in one tree hash, plus the SHA-256 of its `.exe`, `.pak`, `.utoc` and `.ucas` files; the game's own `Saved\` folder left out) before the media work, after the last package job and after the smoke run: 60 files, the same tree hash and the same key hashes each time.
+
+### What this stage does not show
+
+- **The changed `Tools\package.bat` has not been run.** Running it would replace the measured bench package. The new flag, `-MapsToCook`, is the one `package_showcase.bat` uses, and that worked.
+- No benchmark was run. Everything listed above as not built or not measured stays that way.
+- The real-time runs are recorded on a PC that also encodes the recording. Their counts agree with the bench in direction only, and they are labelled illustrative.

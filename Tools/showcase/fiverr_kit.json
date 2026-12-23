@@ -1,0 +1,54 @@
+{
+ "project": "StateHandoff",
+ "accent": "#84C4FF",
+ "out_dir": "../../Portfolio/Fiverr",
+ "images": [
+  {
+   "input": "../../_wip/cover_source.png",
+   "name": "01_cover",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "kicker": "Unreal Engine 5 · C++ · Mass crowds",
+   "title": "StateHandoff",
+   "subtitle": "Crowds that keep their state when their bodies change",
+   "metrics": [
+    {
+     "value": "978 → 0",
+     "label": "state incidents per 1,000 switches"
+    },
+    {
+     "value": "4,000",
+     "label": "agents, one run per set-up"
+    }
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Annotated/09_before_after.png",
+   "name": "02_before_after",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/06_switch_line.png",
+   "name": "03_switch",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "caption": "Full actors inside the ring of light, cheap meshes outside"
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/04_walkers_close.png",
+   "name": "04_walkers",
+   "focus": [
+    0.4,
+    0.5
+   ],
+   "caption": "A lantern is a memory: its colour survives the switch. Art: Poly Haven"
+  }
+ ]
+}
