@@ -3,6 +3,7 @@
 **Phase:** 3 (Architecture), **final**, 2026-11-21.
 **Engine:** UE 5.8.4. Every engine behaviour relied on here is verified in [01b_Research_Findings.md](01b_Research_Findings.md); references like `01b #3` point to its §1 table. Engine paths are relative to `Engine/`, with `MG/` = `Plugins/Runtime/MassGameplay/Source/`, as in `01b`.
 **Rule:** this is the design *before* code (Phase 3). If implementation proves a decision wrong, this file is updated in the same step, and §14 records the change.
+**Built in v1:** a smaller part of this design (§14, last rows). Not built: the capture before a template swap, the `OnEndPlay` safety net, ownership modes, fault injection, per-transition timing and the debug view; [09](09_Testing_And_Benchmarks.md) lists them.
 
 ---
 

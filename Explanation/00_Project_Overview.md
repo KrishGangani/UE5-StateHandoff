@@ -65,7 +65,7 @@
 - data-oriented design with Mass: fragments, traits, processors, archetypes, phases and processor groups;
 - reading engine source to find where lifetime and ownership really change, and designing around Experimental APIs;
 - object-lifetime safety (weak pointers, pooling, deferred destruction, world teardown);
-- designing a **test oracle** and invariant checker, and proving the checker catches faults (fault injection);
+- designing a **test oracle** and invariant checker (testing the checker with injected faults is designed, not built);
 - statistical benchmarking of rare events (rates per 1,000 transitions with an upper bound for zero counts);
 - explaining trade-offs: entity-owned vs actor-owned state, per-frame mirroring vs event-driven hand-off.
 
